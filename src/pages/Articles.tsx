@@ -1,0 +1,234 @@
+import { useEffect, useState } from "react";
+import { storageService } from "@/lib/storage";
+import { Article, GS_PAPERS, STATIC_TOPICS } from "@/types/article";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search, Calendar, BookOpen, Star } from "lucide-react";
+
+export default function Articles() {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [filteredArticles, setFilteredArticles] = useState<Article[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedGsPaper, setSelectedGsPaper] = useState<string>("all");
+  const [selectedTopic, setSelectedTopic] = useState<string>("all");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const data = storageService.getArticles();
+    setArticles(data);
+    setFilteredArticles(data);
+  }, []);
+
+  useEffect(() => {
+    let filtered = articles;
+
+    if (searchQuery) {
+      filtered = filtered.filter(
+        (article) =>
+          article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          article.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          article.source.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    if (selectedGsPaper !== "all") {
+      filtered = filtered.filter((article) => article.gsPapers.includes(selectedGsPaper as any));
+    }
+
+    if (selectedTopic !== "all") {
+      filtered = filtered.filter((article) => article.staticTopics.includes(selectedTopic));
+    }
+
+    setFilteredArticles(filtered);
+  }, [searchQuery, selectedGsPaper, selectedTopic, articles]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-4xl font-bold tracking-tight">Articles Library</h1>
+        <p className="text-muted-foreground mt-1">Browse and search your collected articles</p>
+      </div>
+
+      <Card>
+        <CardContent className="p-6">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search articles..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            <Select value={selectedGsPaper} onValueChange={setSelectedGsPaper}>
+              <SelectTrigger>
+                <SelectValue placeholder="All GS Papers" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All GS Papers</SelectItem>
+                {GS_PAPERS.map((paper) => (
+                  <SelectItem key={paper} value={paper}>
+                    {paper}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={selectedTopic} onValueChange={setSelectedTopic}>
+              <SelectTrigger>
+                <SelectValue placeholder="All Topics" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Topics</SelectItem>
+                {STATIC_TOPICS.map((topic) => (
+                  <SelectItem key={topic} value={topic}>
+                    {topic}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {(searchQuery || selectedGsPaper !== "all" || selectedTopic !== "all") && (
+            <div className="mt-4 flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                {filteredArticles.length} article{filteredArticles.length !== 1 ? "s" : ""} found
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedGsPaper("all");
+                  setSelectedTopic("all");
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4">
+        {filteredArticles.length > 0 ? (
+          filteredArticles.map((article) => {
+            const isExpanded = expandedId === article.id;
+            return (
+              <Card key={article.id} className="overflow-hidden transition-all hover:shadow-md">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 space-y-2">
+                        <h3 className="text-xl font-semibold leading-tight">{article.title}</h3>
+                        <p className="text-muted-foreground">{article.summary}</p>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Star className="h-4 w-4 text-accent fill-accent" />
+                        <span className="font-semibold">{article.relevanceRating}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <BookOpen className="h-4 w-4" />
+                        <span>{article.source}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        <span>{new Date(article.date).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {article.gsPapers.map((paper) => (
+                        <Badge key={paper} variant="default">
+                          {paper}
+                        </Badge>
+                      ))}
+                      {article.staticTopics.slice(0, 3).map((topic) => (
+                        <Badge key={topic} variant="secondary">
+                          {topic}
+                        </Badge>
+                      ))}
+                      {article.staticTopics.length > 3 && (
+                        <Badge variant="outline">+{article.staticTopics.length - 3} more</Badge>
+                      )}
+                    </div>
+
+                    {isExpanded && (
+                      <div className="space-y-4 pt-4 border-t">
+                        {article.detailedAnalysis && (
+                          <div>
+                            <h4 className="font-semibold mb-2">Detailed Analysis</h4>
+                            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                              {article.detailedAnalysis}
+                            </p>
+                          </div>
+                        )}
+                        {article.conceptExplanation && (
+                          <div>
+                            <h4 className="font-semibold mb-2">Concept Explanation</h4>
+                            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                              {article.conceptExplanation}
+                            </p>
+                          </div>
+                        )}
+                        {article.prelimsPointers && (
+                          <div>
+                            <h4 className="font-semibold mb-2">Prelims Pointers</h4>
+                            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                              {article.prelimsPointers}
+                            </p>
+                          </div>
+                        )}
+                        {article.tags.length > 0 && (
+                          <div>
+                            <h4 className="font-semibold mb-2">Tags</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {article.tags.map((tag) => (
+                                <Badge key={tag} variant="outline">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setExpandedId(isExpanded ? null : article.id)}
+                      className="w-full"
+                    >
+                      {isExpanded ? "Show Less" : "Show More"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })
+        ) : (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+              <BookOpen className="h-16 w-16 text-muted-foreground mb-4" />
+              <h3 className="text-xl font-semibold mb-2">No articles found</h3>
+              <p className="text-muted-foreground">
+                {searchQuery || selectedGsPaper !== "all" || selectedTopic !== "all"
+                  ? "Try adjusting your filters"
+                  : "Start adding articles to build your knowledge base"}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
