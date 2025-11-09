@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { storageService } from "@/lib/storage";
 import { Article } from "@/types/article";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 import { StatCard } from "@/components/StatCard";
 import { TrendingUp, BookOpen, Target, Calendar } from "lucide-react";
 
@@ -55,42 +55,37 @@ export default function Analytics() {
 
   const avgRelevance =
     articles.length > 0
-      ? (articles.reduce((sum, a) => sum + a.relevanceRating, 0) / articles.length).toFixed(2)
-      : "0";
+      ? Number((articles.reduce((sum, a) => sum + a.relevanceRating, 0) / articles.length).toFixed(2))
+      : 0;
 
   const uniqueTopics = new Set(articles.flatMap((a) => a.staticTopics)).size;
   const totalPrelimsNotes = articles.filter((a) => a.prelimsPointers).length;
 
-  const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))", "hsl(var(--chart-3))", "hsl(var(--chart-4))"];
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight">Analytics Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Analytics Dashboard</h1>
         <p className="text-muted-foreground mt-1">Deep insights into your learning patterns</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Articles"
           value={articles.length}
           icon={BookOpen}
           description="All time"
-          variant="primary"
         />
         <StatCard
           title="Avg Relevance"
           value={avgRelevance}
           icon={TrendingUp}
           description="Out of 5"
-          variant="secondary"
         />
         <StatCard
           title="Topics Covered"
           value={uniqueTopics}
           icon={Target}
           description="Unique static topics"
-          variant="accent"
         />
         <StatCard
           title="Prelims Notes"
@@ -100,67 +95,67 @@ export default function Analytics() {
         />
       </div>
 
-      <Card>
+      <Card className="border-border shadow-sm">
         <CardHeader>
-          <CardTitle>Activity Trend (Last 30 Days)</CardTitle>
+          <CardTitle className="text-lg">Activity Trend (Last 30 Days)</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={activityData}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(210, 15%, 90%)" />
               <XAxis dataKey="date" tick={{ fontSize: 12 }} />
               <YAxis />
               <Tooltip />
-              <Line type="monotone" dataKey="count" stroke="hsl(var(--primary))" strokeWidth={2} />
+              <Line type="monotone" dataKey="count" stroke="hsl(210, 85%, 45%)" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="border-border shadow-sm">
           <CardHeader>
-            <CardTitle>GS Paper Distribution</CardTitle>
+            <CardTitle className="text-lg">GS Paper Distribution</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={gsPaperData}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(210, 15%, 90%)" />
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="count" fill="hsl(210, 85%, 45%)" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-border shadow-sm">
           <CardHeader>
-            <CardTitle>Top 10 Static Topics</CardTitle>
+            <CardTitle className="text-lg">Top 10 Static Topics</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={topTopics} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(210, 15%, 90%)" />
                 <XAxis type="number" />
                 <YAxis dataKey="name" type="category" width={120} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="hsl(var(--secondary))" radius={[0, 8, 8, 0]} />
+                <Bar dataKey="count" fill="hsl(170, 60%, 45%)" radius={[0, 8, 8, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-border shadow-sm">
         <CardHeader>
-          <CardTitle>Most Used Tags</CardTitle>
+          <CardTitle className="text-lg">Most Used Tags</CardTitle>
         </CardHeader>
         <CardContent>
           {topTags.length > 0 ? (
             <div className="flex flex-wrap gap-3">
-              {topTags.map((tag, index) => (
+              {topTags.map((tag) => (
                 <div
                   key={tag.name}
                   className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20"

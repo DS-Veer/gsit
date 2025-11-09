@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Calendar, BookOpen, Star } from "lucide-react";
+import { Search, Calendar, BookOpen, Star, Filter } from "lucide-react";
 
 export default function Articles() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -48,11 +48,11 @@ export default function Articles() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight">Articles Library</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Articles Library</h1>
         <p className="text-muted-foreground mt-1">Browse and search your collected articles</p>
       </div>
 
-      <Card>
+      <Card className="border-border shadow-sm">
         <CardContent className="p-6">
           <div className="grid gap-4 md:grid-cols-3">
             <div className="relative">
@@ -61,12 +61,12 @@ export default function Articles() {
                 placeholder="Search articles..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
+                className="pl-10 h-10"
               />
             </div>
 
             <Select value={selectedGsPaper} onValueChange={setSelectedGsPaper}>
-              <SelectTrigger>
+              <SelectTrigger className="h-10">
                 <SelectValue placeholder="All GS Papers" />
               </SelectTrigger>
               <SelectContent>
@@ -80,7 +80,7 @@ export default function Articles() {
             </Select>
 
             <Select value={selectedTopic} onValueChange={setSelectedTopic}>
-              <SelectTrigger>
+              <SelectTrigger className="h-10">
                 <SelectValue placeholder="All Topics" />
               </SelectTrigger>
               <SelectContent>
@@ -96,6 +96,7 @@ export default function Articles() {
 
           {(searchQuery || selectedGsPaper !== "all" || selectedTopic !== "all") && (
             <div className="mt-4 flex items-center gap-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
                 {filteredArticles.length} article{filteredArticles.length !== 1 ? "s" : ""} found
               </span>
@@ -120,7 +121,7 @@ export default function Articles() {
           filteredArticles.map((article) => {
             const isExpanded = expandedId === article.id;
             return (
-              <Card key={article.id} className="overflow-hidden transition-all hover:shadow-md">
+              <Card key={article.id} className="border-border shadow-sm hover:shadow-md transition-shadow">
                 <CardContent className="p-6">
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-4">
@@ -128,8 +129,8 @@ export default function Articles() {
                         <h3 className="text-xl font-semibold leading-tight">{article.title}</h3>
                         <p className="text-muted-foreground">{article.summary}</p>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 text-accent fill-accent" />
+                      <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded-md">
+                        <Star className="h-4 w-4 text-accent" />
                         <span className="font-semibold">{article.relevanceRating}</span>
                       </div>
                     </div>
@@ -147,7 +148,7 @@ export default function Articles() {
 
                     <div className="flex flex-wrap gap-2">
                       {article.gsPapers.map((paper) => (
-                        <Badge key={paper} variant="default">
+                        <Badge key={paper} className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
                           {paper}
                         </Badge>
                       ))}
@@ -162,7 +163,7 @@ export default function Articles() {
                     </div>
 
                     {isExpanded && (
-                      <div className="space-y-4 pt-4 border-t">
+                      <div className="space-y-4 pt-4 border-t border-border">
                         {article.detailedAnalysis && (
                           <div>
                             <h4 className="font-semibold mb-2">Detailed Analysis</h4>
@@ -216,9 +217,9 @@ export default function Articles() {
             );
           })
         ) : (
-          <Card>
+          <Card className="border-border shadow-sm">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <BookOpen className="h-16 w-16 text-muted-foreground mb-4" />
+              <BookOpen className="h-16 w-16 text-muted-foreground mb-4 opacity-20" />
               <h3 className="text-xl font-semibold mb-2">No articles found</h3>
               <p className="text-muted-foreground">
                 {searchQuery || selectedGsPaper !== "all" || selectedTopic !== "all"

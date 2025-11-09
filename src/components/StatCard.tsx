@@ -1,68 +1,34 @@
-import { Card } from "./ui/card";
+import { Card, CardContent } from "./ui/card";
 import { LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface StatCardProps {
   title: string;
-  value: string | number;
+  value: number;
+  description: string;
   icon: LucideIcon;
-  description?: string;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
-  variant?: "default" | "primary" | "secondary" | "accent";
+  trend?: string;
 }
 
-export const StatCard = ({
-  title,
-  value,
-  icon: Icon,
-  description,
-  trend,
-  variant = "default",
-}: StatCardProps) => {
-  const variants = {
-    default: "bg-card",
-    primary: "bg-primary/5 border-primary/20",
-    secondary: "bg-secondary/5 border-secondary/20",
-    accent: "bg-accent/5 border-accent/20",
-  };
-
-  const iconVariants = {
-    default: "text-muted-foreground",
-    primary: "text-primary",
-    secondary: "text-secondary",
-    accent: "text-accent",
-  };
-
+export const StatCard = ({ title, value, description, icon: Icon, trend }: StatCardProps) => {
   return (
-    <Card className={cn("p-6", variants[variant])}>
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <div className="flex items-baseline gap-2">
-            <h3 className="text-3xl font-bold tracking-tight">{value}</h3>
-            {trend && (
-              <span
-                className={cn(
-                  "text-xs font-medium",
-                  trend.isPositive ? "text-success" : "text-destructive"
-                )}
-              >
-                {trend.isPositive ? "+" : ""}
-                {trend.value}%
-              </span>
-            )}
+    <Card className="border-border shadow-sm">
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <Icon className="h-5 w-5 text-primary" />
           </div>
-          {description && (
-            <p className="text-xs text-muted-foreground">{description}</p>
+          {trend && (
+            <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
+              {trend}
+            </span>
           )}
         </div>
-        <div className={cn("rounded-lg p-3 bg-background", iconVariants[variant])}>
-          <Icon className="h-5 w-5" />
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="text-2xl font-bold">{value}</p>
+          <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-      </div>
+      </CardContent>
     </Card>
   );
 };
