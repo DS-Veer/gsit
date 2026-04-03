@@ -124,6 +124,9 @@ export default function AddArticle() {
         </div>
         <div className="flex items-center gap-2">
           <JsonImportDialog onImport={(data: JsonArticleData) => {
+            // Register any custom tags from JSON
+            const jsonCustomTags = data.tags.filter(t => !COMMON_TAGS.includes(t));
+            setCustomTags(prev => [...new Set([...prev, ...jsonCustomTags])]);
             form.reset({
               date: data.date,
               source: data.source,
@@ -137,6 +140,7 @@ export default function AddArticle() {
               tags: data.tags,
               relevance: data.relevance,
             });
+          }} />
           }} />
           <Link to="/">
             <Button variant="ghost" size="icon">
