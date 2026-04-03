@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Save, FileText, Tag, BookOpen, Star } from "lucide-react";
+import { ArrowLeft, Save, FileText, Tag, BookOpen, Star, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import JsonImportDialog, { type JsonArticleData } from "@/components/JsonImportDialog";
