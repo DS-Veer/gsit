@@ -94,11 +94,28 @@ export default function AddArticle() {
             Record your daily newspaper analysis
           </p>
         </div>
-        <Link to="/">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <JsonImportDialog onImport={(data: JsonArticleData) => {
+            form.reset({
+              date: data.date,
+              source: data.source,
+              title: data.title,
+              summary: data.summary,
+              gsPapers: data.gsPapers,
+              staticTopics: data.staticTopics,
+              analysis: data.analysis,
+              conceptExplanation: data.conceptExplanation,
+              prelimsPointers: data.prelimsPointers,
+              tags: data.tags,
+              relevance: data.relevance,
+            });
+          }} />
+          <Link to="/">
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <Form {...form}>
