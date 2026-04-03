@@ -141,7 +141,6 @@ export default function AddArticle() {
               relevance: data.relevance,
             });
           }} />
-          }} />
           <Link to="/">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="h-5 w-5" />
