@@ -31,7 +31,7 @@ const EXAMPLE_SCHEMA = {
     title: { type: "string", minLength: 1 },
     summary: { type: "string", minLength: 1 },
     gsPapers: { type: "array", items: { type: "string", enum: ["GS1", "GS2", "GS3", "GS4"] }, minItems: 1 },
-    staticTopics: { type: "array", items: { type: "string", minLength: 1 }, minItems: 1 },
+    staticTopics: { type: "array", items: { type: "string", enum: ["Indian History", "Art and Culture", "Geography", "Society and Social Issues", "Constitution and Polity", "Governance", "International Relations", "Internal Security", "Science and Technology", "Economic Development", "Agriculture", "Environment and Biodiversity", "Disaster Management", "Ethics and Integrity"] }, minItems: 1 },
     analysis: { type: "string", minLength: 1 },
     conceptExplanation: { type: "string", minLength: 1 },
     prelimsPointers: { type: "string", minLength: 1 },
