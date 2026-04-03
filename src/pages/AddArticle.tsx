@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Save, FileText, Tag, BookOpen, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import JsonImportDialog, { type JsonArticleData } from "@/components/JsonImportDialog";
 
 const articleSchema = z.object({
   date: z.string().min(1, "Date is required"),
