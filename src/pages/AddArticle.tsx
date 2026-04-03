@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Save, FileText, Tag, BookOpen, Star } from "lucide-react";
+import { ArrowLeft, Save, FileText, Tag, BookOpen, Star, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import JsonImportDialog, { type JsonArticleData } from "@/components/JsonImportDialog";
@@ -37,6 +37,34 @@ type ArticleFormData = z.infer<typeof articleSchema>;
 export default function AddArticle() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [customTags, setCustomTags] = useState<string[]>([]);
+  const [newTagInput, setNewTagInput] = useState("");
+  const [isAddingTag, setIsAddingTag] = useState(false);
+
+  // Merge common + custom tags, selected first
+  const getAllTags = () => {
+    const selectedTags = form.getValues("tags") || [];
+    const allUnique = [...new Set([...COMMON_TAGS, ...customTags])];
+    const selected = allUnique.filter(t => selectedTags.includes(t));
+    const unselected = allUnique.filter(t => !selectedTags.includes(t));
+    return [...selected, ...unselected];
+  };
+
+  const addCustomTag = () => {
+    const tag = newTagInput.trim();
+    if (tag && !COMMON_TAGS.includes(tag) && !customTags.includes(tag)) {
+      setCustomTags(prev => [...prev, tag]);
+      const current = form.getValues("tags") || [];
+      form.setValue("tags", [...current, tag]);
+    } else if (tag && (COMMON_TAGS.includes(tag) || customTags.includes(tag))) {
+      const current = form.getValues("tags") || [];
+      if (!current.includes(tag)) {
+        form.setValue("tags", [...current, tag]);
+      }
+    }
+    setNewTagInput("");
+    setIsAddingTag(false);
+  };
 
   const form = useForm<ArticleFormData>({
     resolver: zodResolver(articleSchema),
@@ -96,6 +124,9 @@ export default function AddArticle() {
         </div>
         <div className="flex items-center gap-2">
           <JsonImportDialog onImport={(data: JsonArticleData) => {
+            // Register any custom tags from JSON
+            const jsonCustomTags = data.tags.filter(t => !COMMON_TAGS.includes(t));
+            setCustomTags(prev => [...new Set([...prev, ...jsonCustomTags])]);
             form.reset({
               date: data.date,
               source: data.source,
@@ -393,52 +424,78 @@ export default function AddArticle() {
               <FormField
                 control={form.control}
                 name="tags"
-                render={() => (
+                render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tags / Keywords</FormLabel>
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {COMMON_TAGS.map((tag) => (
-                        <FormField
-                          key={tag}
-                          control={form.control}
-                          name="tags"
-                          render={({ field }) => {
-                            const isChecked = field.value?.includes(tag);
-                            return (
-                              <FormItem>
-                                <FormControl>
-                                  <label
-                                    className={cn(
-                                      "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border-2 cursor-pointer transition-all text-sm",
-                                      isChecked
-                                        ? "border-accent bg-accent/10"
-                                        : "border-border bg-card hover:border-accent/50"
-                                    )}
-                                  >
-                                    <Checkbox
-                                      checked={isChecked}
-                                      onCheckedChange={(checked) => {
-                                        return checked
-                                          ? field.onChange([...field.value, tag])
-                                          : field.onChange(
-                                              field.value?.filter((value) => value !== tag)
-                                            );
-                                      }}
-                                      className="sr-only"
-                                    />
-                                    <span className={cn(
-                                      "font-medium",
-                                      isChecked ? "text-accent" : "text-foreground"
-                                    )}>
-                                      {tag}
-                                    </span>
-                                  </label>
-                                </FormControl>
-                              </FormItem>
-                            );
-                          }}
-                        />
-                      ))}
+                      {getAllTags().map((tag) => {
+                        const isChecked = field.value?.includes(tag);
+                        const isCustom = !COMMON_TAGS.includes(tag);
+                        return (
+                          <label
+                            key={tag}
+                            className={cn(
+                              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 cursor-pointer transition-all text-sm",
+                              isChecked
+                                ? "border-accent bg-accent/10"
+                                : "border-border bg-card hover:border-accent/50"
+                            )}
+                          >
+                            <Checkbox
+                              checked={isChecked}
+                              onCheckedChange={(checked) => {
+                                return checked
+                                  ? field.onChange([...field.value, tag])
+                                  : field.onChange(field.value?.filter((v) => v !== tag));
+                              }}
+                              className="sr-only"
+                            />
+                            <span className={cn("font-medium", isChecked ? "text-accent" : "text-foreground")}>
+                              {tag}
+                            </span>
+                            {isCustom && !isChecked && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setCustomTags(prev => prev.filter(t => t !== tag));
+                                  field.onChange(field.value?.filter((v) => v !== tag));
+                                }}
+                                className="ml-0.5 text-muted-foreground hover:text-destructive"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            )}
+                          </label>
+                        );
+                      })}
+
+                      {isAddingTag ? (
+                        <div className="inline-flex items-center gap-1 border-2 border-accent rounded-full px-2 py-0.5">
+                          <input
+                            autoFocus
+                            value={newTagInput}
+                            onChange={(e) => setNewTagInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") { e.preventDefault(); addCustomTag(); }
+                              if (e.key === "Escape") { setIsAddingTag(false); setNewTagInput(""); }
+                            }}
+                            onBlur={() => { if (newTagInput.trim()) addCustomTag(); else setIsAddingTag(false); }}
+                            placeholder="Type tag…"
+                            className="bg-transparent outline-none text-sm w-24 text-foreground placeholder:text-muted-foreground"
+                          />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setIsAddingTag(true)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border-2 border-dashed border-border hover:border-accent text-muted-foreground hover:text-accent transition-all text-sm cursor-pointer"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add Tag
+                        </button>
+                      )}
                     </div>
                     <FormMessage />
                   </FormItem>
