@@ -86,24 +86,17 @@ export default function JsonImportDialog({ onImport }: JsonImportDialogProps) {
         <div className="space-y-4 mt-2">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-medium text-foreground">Expected Schema</p>
+              <p className="text-sm font-medium text-foreground">Paste your JSON</p>
               <Button variant="ghost" size="sm" onClick={copySchema} className="gap-1.5 text-xs h-7">
                 <Copy className="h-3 w-3" />
-                Copy
+                Copy Schema
               </Button>
             </div>
-            <pre className="text-xs bg-muted p-3 rounded-lg overflow-x-auto border border-border font-mono text-muted-foreground leading-relaxed">
-              {JSON.stringify(EXAMPLE_SCHEMA, null, 2)}
-            </pre>
-          </div>
-
-          <div>
-            <p className="text-sm font-medium text-foreground mb-2">Paste your JSON</p>
             <Textarea
               value={jsonInput}
               onChange={(e) => { setJsonInput(e.target.value); setError(null); }}
               placeholder={JSON.stringify(EXAMPLE_SCHEMA, null, 2)}
-              className="min-h-[200px] font-mono text-sm"
+              className="min-h-[280px] font-mono text-sm"
             />
           </div>
 
