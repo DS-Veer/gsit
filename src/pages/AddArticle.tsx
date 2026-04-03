@@ -37,6 +37,34 @@ type ArticleFormData = z.infer<typeof articleSchema>;
 export default function AddArticle() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [customTags, setCustomTags] = useState<string[]>([]);
+  const [newTagInput, setNewTagInput] = useState("");
+  const [isAddingTag, setIsAddingTag] = useState(false);
+
+  // Merge common + custom tags, selected first
+  const getAllTags = () => {
+    const selectedTags = form.getValues("tags") || [];
+    const allUnique = [...new Set([...COMMON_TAGS, ...customTags])];
+    const selected = allUnique.filter(t => selectedTags.includes(t));
+    const unselected = allUnique.filter(t => !selectedTags.includes(t));
+    return [...selected, ...unselected];
+  };
+
+  const addCustomTag = () => {
+    const tag = newTagInput.trim();
+    if (tag && !COMMON_TAGS.includes(tag) && !customTags.includes(tag)) {
+      setCustomTags(prev => [...prev, tag]);
+      const current = form.getValues("tags") || [];
+      form.setValue("tags", [...current, tag]);
+    } else if (tag && (COMMON_TAGS.includes(tag) || customTags.includes(tag))) {
+      const current = form.getValues("tags") || [];
+      if (!current.includes(tag)) {
+        form.setValue("tags", [...current, tag]);
+      }
+    }
+    setNewTagInput("");
+    setIsAddingTag(false);
+  };
 
   const form = useForm<ArticleFormData>({
     resolver: zodResolver(articleSchema),
