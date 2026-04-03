@@ -23,17 +23,22 @@ const jsonArticleSchema = z.object({
 export type JsonArticleData = z.infer<typeof jsonArticleSchema>;
 
 const EXAMPLE_SCHEMA = {
-  date: "2026-04-03",
-  source: "The Hindu",
-  title: "Article headline or topic",
-  summary: "One-line summary of the article",
-  gsPapers: ["GS1", "GS2"],
-  staticTopics: ["Indian History", "Constitution and Polity"],
-  analysis: "Detailed analysis: causes, implications, way forward",
-  conceptExplanation: "Explanation of key terms/concepts",
-  prelimsPointers: "Factual notes, data, schemes",
-  tags: ["Current Affairs", "Government Schemes"],
-  relevance: 4,
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    date: { type: "string", format: "date", description: "Date in YYYY-MM-DD format" },
+    source: { type: "string", minLength: 1 },
+    title: { type: "string", minLength: 1 },
+    summary: { type: "string", minLength: 1 },
+    gsPapers: { type: "array", items: { type: "string", enum: ["GS1", "GS2", "GS3", "GS4"] }, minItems: 1 },
+    staticTopics: { type: "array", items: { type: "string", minLength: 1 }, minItems: 1 },
+    analysis: { type: "string", minLength: 1 },
+    conceptExplanation: { type: "string", minLength: 1 },
+    prelimsPointers: { type: "string", minLength: 1 },
+    tags: { type: "array", items: { type: "string", minLength: 1 }, minItems: 1 },
+    relevance: { type: "integer", minimum: 1, maximum: 5 },
+  },
+  required: ["date", "source", "title", "summary", "gsPapers", "staticTopics", "analysis", "conceptExplanation", "prelimsPointers", "tags", "relevance"],
 };
 
 interface JsonImportDialogProps {
