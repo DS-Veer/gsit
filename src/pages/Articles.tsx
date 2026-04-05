@@ -139,9 +139,22 @@ export default function Articles() {
                         <h3 className="text-xl font-semibold leading-tight">{article.title}</h3>
                         <p className="text-muted-foreground">{article.summary}</p>
                       </div>
-                      <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded-md">
-                        <Star className="h-4 w-4 text-accent" />
-                        <span className="font-semibold">{article.relevanceRating}</span>
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded-md">
+                          <Star className="h-4 w-4 text-accent" />
+                          <span className="font-semibold">{article.relevanceRating}</span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(article.id, article.title);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
 
