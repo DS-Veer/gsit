@@ -10,6 +10,7 @@ import { Search, Calendar, BookOpen, Star, Filter, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Articles() {
+  const { toast } = useToast();
   const [articles, setArticles] = useState<Article[]>([]);
   const [filteredArticles, setFilteredArticles] = useState<Article[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
