@@ -1,7 +1,8 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
-import { BookOpen, LayoutDashboard, Plus, Library, BarChart3 } from "lucide-react";
+import { BookOpen, LayoutDashboard, Plus, Library, BarChart3, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
