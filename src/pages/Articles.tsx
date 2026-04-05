@@ -47,6 +47,14 @@ export default function Articles() {
     setFilteredArticles(filtered);
   }, [searchQuery, selectedGsPaper, selectedTopic, articles]);
 
+  const handleDelete = (id: string, title: string) => {
+    if (window.confirm(`Delete "${title}"?`)) {
+      storageService.deleteArticle(id);
+      setArticles((prev) => prev.filter((a) => a.id !== id));
+      toast({ title: "Article deleted", description: title });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
