@@ -19,9 +19,10 @@ export default function Articles() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
-    const data = storageService.getArticles();
-    setArticles(data);
-    setFilteredArticles(data);
+    storageService.getArticles().then((data) => {
+      setArticles(data);
+      setFilteredArticles(data);
+    });
   }, []);
 
   useEffect(() => {
