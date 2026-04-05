@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Calendar, BookOpen, Star, Filter } from "lucide-react";
+import { Search, Calendar, BookOpen, Star, Filter, Trash2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Articles() {
   const [articles, setArticles] = useState<Article[]>([]);
