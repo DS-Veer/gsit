@@ -6,6 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/auth");
+  };
 
   const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/" },
