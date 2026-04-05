@@ -98,7 +98,8 @@ export default function AddArticle() {
         tags: data.tags,
         relevanceRating: data.relevance,
       };
-      storageService.addArticle(articleData);
+      const result = await storageService.addArticle(articleData);
+      if (!result) throw new Error("Failed to save");
       toast({
         title: "Success!",
         description: "Article added successfully",

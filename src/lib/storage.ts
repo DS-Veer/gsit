@@ -1,58 +1,77 @@
-import { Article } from "@/types/article";
+import { supabase } from "@/integrations/supabase/client";
+import { Article, GSPaper } from "@/types/article";
 
-const STORAGE_KEY = "upsc_articles";
+// Helper to map DB row to Article type
+function toArticle(row: any): Article {
+  return {
+    id: row.id,
+    date: row.date,
+    source: row.source,
+    title: row.title,
+    summary: row.summary,
+    gsPapers: row.gs_papers as GSPaper[],
+    staticTopics: row.static_topics as string[],
+    detailedAnalysis: row.detailed_analysis || "",
+    conceptExplanation: row.concept_explanation || "",
+    prelimsPointers: row.prelims_pointers || "",
+    tags: row.tags as string[],
+    relevanceRating: row.relevance_rating,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
 
 export const storageService = {
-  getArticles: (): Article[] => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch (error) {
-      console.error("Error reading from localStorage:", error);
+  getArticles: async (): Promise<Article[]> => {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("Error fetching articles:", error);
       return [];
     }
+    return (data || []).map(toArticle);
   },
 
-  saveArticles: (articles: Article[]): void => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
-    } catch (error) {
-      console.error("Error saving to localStorage:", error);
+  addArticle: async (
+    article: Omit<Article, "id" | "createdAt" | "updatedAt">
+  ): Promise<Article | null> => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    const { data, error } = await supabase
+      .from("articles")
+      .insert({
+        user_id: user.id,
+        date: article.date,
+        source: article.source,
+        title: article.title,
+        summary: article.summary,
+        gs_papers: article.gsPapers,
+        static_topics: article.staticTopics,
+        detailed_analysis: article.detailedAnalysis || null,
+        concept_explanation: article.conceptExplanation || null,
+        prelims_pointers: article.prelimsPointers || null,
+        tags: article.tags,
+        relevance_rating: article.relevanceRating,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Error adding article:", error);
+      return null;
     }
+    return toArticle(data);
   },
 
-  addArticle: (article: Omit<Article, "id" | "createdAt" | "updatedAt">): Article => {
-    const articles = storageService.getArticles();
-    const newArticle: Article = {
-      ...article,
-      id: crypto.randomUUID(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    articles.unshift(newArticle);
-    storageService.saveArticles(articles);
-    return newArticle;
-  },
-
-  updateArticle: (id: string, updates: Partial<Article>): Article | null => {
-    const articles = storageService.getArticles();
-    const index = articles.findIndex((a) => a.id === id);
-    if (index === -1) return null;
-
-    articles[index] = {
-      ...articles[index],
-      ...updates,
-      updatedAt: new Date().toISOString(),
-    };
-    storageService.saveArticles(articles);
-    return articles[index];
-  },
-
-  deleteArticle: (id: string): boolean => {
-    const articles = storageService.getArticles();
-    const filtered = articles.filter((a) => a.id !== id);
-    if (filtered.length === articles.length) return false;
-    storageService.saveArticles(filtered);
+  deleteArticle: async (id: string): Promise<boolean> => {
+    const { error } = await supabase.from("articles").delete().eq("id", id);
+    if (error) {
+      console.error("Error deleting article:", error);
+      return false;
+    }
     return true;
   },
 };

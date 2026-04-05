@@ -19,9 +19,10 @@ export default function Articles() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
-    const data = storageService.getArticles();
-    setArticles(data);
-    setFilteredArticles(data);
+    storageService.getArticles().then((data) => {
+      setArticles(data);
+      setFilteredArticles(data);
+    });
   }, []);
 
   useEffect(() => {
@@ -47,11 +48,13 @@ export default function Articles() {
     setFilteredArticles(filtered);
   }, [searchQuery, selectedGsPaper, selectedTopic, articles]);
 
-  const handleDelete = (id: string, title: string) => {
+  const handleDelete = async (id: string, title: string) => {
     if (window.confirm(`Delete "${title}"?`)) {
-      storageService.deleteArticle(id);
-      setArticles((prev) => prev.filter((a) => a.id !== id));
-      toast({ title: "Article deleted", description: title });
+      const success = await storageService.deleteArticle(id);
+      if (success) {
+        setArticles((prev) => prev.filter((a) => a.id !== id));
+        toast({ title: "Article deleted", description: title });
+      }
     }
   };
 
