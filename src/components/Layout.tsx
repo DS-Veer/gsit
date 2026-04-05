@@ -53,7 +53,8 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                 <LogOut className="h-4 w-4" />
                 Logout
               </Button>
-            </nav>
+
+            <nav className="md:hidden flex items-center gap-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
