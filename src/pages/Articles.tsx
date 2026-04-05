@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Calendar, BookOpen, Star, Filter } from "lucide-react";
+import { Search, Calendar, BookOpen, Star, Filter, Trash2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Articles() {
+  const { toast } = useToast();
   const [articles, setArticles] = useState<Article[]>([]);
   const [filteredArticles, setFilteredArticles] = useState<Article[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -44,6 +46,14 @@ export default function Articles() {
 
     setFilteredArticles(filtered);
   }, [searchQuery, selectedGsPaper, selectedTopic, articles]);
+
+  const handleDelete = (id: string, title: string) => {
+    if (window.confirm(`Delete "${title}"?`)) {
+      storageService.deleteArticle(id);
+      setArticles((prev) => prev.filter((a) => a.id !== id));
+      toast({ title: "Article deleted", description: title });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -129,9 +139,22 @@ export default function Articles() {
                         <h3 className="text-xl font-semibold leading-tight">{article.title}</h3>
                         <p className="text-muted-foreground">{article.summary}</p>
                       </div>
-                      <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded-md">
-                        <Star className="h-4 w-4 text-accent" />
-                        <span className="font-semibold">{article.relevanceRating}</span>
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded-md">
+                          <Star className="h-4 w-4 text-accent" />
+                          <span className="font-semibold">{article.relevanceRating}</span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(article.id, article.title);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
 
