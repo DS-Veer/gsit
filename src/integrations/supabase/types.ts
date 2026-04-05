@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      articles: {
+        Row: {
+          concept_explanation: string | null
+          created_at: string
+          date: string
+          detailed_analysis: string | null
+          gs_papers: string[]
+          id: string
+          prelims_pointers: string | null
+          relevance_rating: number
+          source: string
+          static_topics: string[]
+          summary: string
+          tags: string[]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          concept_explanation?: string | null
+          created_at?: string
+          date: string
+          detailed_analysis?: string | null
+          gs_papers?: string[]
+          id?: string
+          prelims_pointers?: string | null
+          relevance_rating?: number
+          source: string
+          static_topics?: string[]
+          summary: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          concept_explanation?: string | null
+          created_at?: string
+          date?: string
+          detailed_analysis?: string | null
+          gs_papers?: string[]
+          id?: string
+          prelims_pointers?: string | null
+          relevance_rating?: number
+          source?: string
+          static_topics?: string[]
+          summary?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
