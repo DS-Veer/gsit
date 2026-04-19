@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Calendar, BookOpen, Star, Filter, Trash2 } from "lucide-react";
+import { Search, Calendar, BookOpen, Star, Filter, Trash2, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Articles() {
@@ -147,6 +147,24 @@ export default function Articles() {
                           <Star className="h-4 w-4 text-accent" />
                           <span className="font-semibold">{article.relevanceRating}</span>
                         </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1.5"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const prompt = `Explain this news headline in the context of UPSC preparation: "${article.title}"`;
+                            window.open(
+                              `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`,
+                              "_blank",
+                              "noopener,noreferrer"
+                            );
+                          }}
+                          title="Ask ChatGPT about this headline"
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          <span className="hidden sm:inline">Ask ChatGPT</span>
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"
