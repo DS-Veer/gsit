@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { format } from "date-fns";
 import { storageService } from "@/lib/storage";
 import { Article, GS_PAPERS, STATIC_TOPICS } from "@/types/article";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,8 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Calendar, BookOpen, Star, Filter, Trash2, Sparkles } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Search, Calendar, BookOpen, Star, Filter, Trash2, Sparkles, CalendarIcon, ChevronDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import { DateRange } from "react-day-picker";
 
 export default function Articles() {
   const { toast } = useToast();
@@ -16,7 +21,22 @@ export default function Articles() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGsPaper, setSelectedGsPaper] = useState<string>("all");
   const [selectedTopic, setSelectedTopic] = useState<string>("all");
+  const [selectedSource, setSelectedSource] = useState<string>("all");
+  const [selectedTag, setSelectedTag] = useState<string>("all");
+  const [minRating, setMinRating] = useState<string>("0");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [sortBy, setSortBy] = useState<string>("newest");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const uniqueSources = useMemo(
+    () => Array.from(new Set(articles.map((a) => a.source).filter(Boolean))).sort(),
+    [articles]
+  );
+  const uniqueTags = useMemo(
+    () => Array.from(new Set(articles.flatMap((a) => a.tags).filter(Boolean))).sort(),
+    [articles]
+  );
 
   useEffect(() => {
     storageService.getArticles().then((data) => {
@@ -45,8 +65,70 @@ export default function Articles() {
       filtered = filtered.filter((article) => article.staticTopics.includes(selectedTopic));
     }
 
-    setFilteredArticles(filtered);
-  }, [searchQuery, selectedGsPaper, selectedTopic, articles]);
+    if (selectedSource !== "all") {
+      filtered = filtered.filter((article) => article.source === selectedSource);
+    }
+
+    if (selectedTag !== "all") {
+      filtered = filtered.filter((article) => article.tags.includes(selectedTag));
+    }
+
+    const minR = parseInt(minRating, 10);
+    if (minR > 0) {
+      filtered = filtered.filter((article) => article.relevanceRating >= minR);
+    }
+
+    if (dateRange?.from) {
+      const from = new Date(dateRange.from);
+      from.setHours(0, 0, 0, 0);
+      filtered = filtered.filter((a) => new Date(a.date) >= from);
+    }
+    if (dateRange?.to) {
+      const to = new Date(dateRange.to);
+      to.setHours(23, 59, 59, 999);
+      filtered = filtered.filter((a) => new Date(a.date) <= to);
+    }
+
+    const sorted = [...filtered];
+    switch (sortBy) {
+      case "oldest":
+        sorted.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        break;
+      case "rating-high":
+        sorted.sort((a, b) => b.relevanceRating - a.relevanceRating);
+        break;
+      case "rating-low":
+        sorted.sort((a, b) => a.relevanceRating - b.relevanceRating);
+        break;
+      case "title":
+        sorted.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      default:
+        sorted.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+
+    setFilteredArticles(sorted);
+  }, [searchQuery, selectedGsPaper, selectedTopic, selectedSource, selectedTag, minRating, dateRange, sortBy, articles]);
+
+  const hasActiveFilters =
+    !!searchQuery ||
+    selectedGsPaper !== "all" ||
+    selectedTopic !== "all" ||
+    selectedSource !== "all" ||
+    selectedTag !== "all" ||
+    minRating !== "0" ||
+    !!dateRange?.from;
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setSelectedGsPaper("all");
+    setSelectedTopic("all");
+    setSelectedSource("all");
+    setSelectedTag("all");
+    setMinRating("0");
+    setDateRange(undefined);
+    setSortBy("newest");
+  };
 
   const handleDelete = async (id: string, title: string) => {
     if (window.confirm(`Delete "${title}"?`)) {
@@ -107,21 +189,119 @@ export default function Articles() {
             </Select>
           </div>
 
-          {(searchQuery || selectedGsPaper !== "all" || selectedTopic !== "all") && (
+          <div className="mt-4 flex items-center justify-between gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAdvanced((s) => !s)}
+              className="gap-2"
+            >
+              <Filter className="h-4 w-4" />
+              Advanced filters
+              <ChevronDown className={cn("h-4 w-4 transition-transform", showAdvanced && "rotate-180")} />
+            </Button>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="h-9 w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Newest first</SelectItem>
+                <SelectItem value="oldest">Oldest first</SelectItem>
+                <SelectItem value="rating-high">Highest rating</SelectItem>
+                <SelectItem value="rating-low">Lowest rating</SelectItem>
+                <SelectItem value="title">Title (A–Z)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {showAdvanced && (
+            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4 pt-4 border-t border-border">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "h-10 justify-start text-left font-normal",
+                      !dateRange?.from && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateRange?.from ? (
+                      dateRange.to ? (
+                        <>
+                          {format(dateRange.from, "LLL d, y")} – {format(dateRange.to, "LLL d, y")}
+                        </>
+                      ) : (
+                        format(dateRange.from, "LLL d, y")
+                      )
+                    ) : (
+                      <span>Date range</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="range"
+                    selected={dateRange}
+                    onSelect={setDateRange}
+                    numberOfMonths={2}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <Select value={selectedSource} onValueChange={setSelectedSource}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="All Sources" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Sources</SelectItem>
+                  {uniqueSources.map((source) => (
+                    <SelectItem key={source} value={source}>
+                      {source}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedTag} onValueChange={setSelectedTag}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="All Tags" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Tags</SelectItem>
+                  {uniqueTags.map((tag) => (
+                    <SelectItem key={tag} value={tag}>
+                      {tag}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={minRating} onValueChange={setMinRating}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="Min Rating" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="0">Any rating</SelectItem>
+                  <SelectItem value="1">★ 1+</SelectItem>
+                  <SelectItem value="2">★ 2+</SelectItem>
+                  <SelectItem value="3">★ 3+</SelectItem>
+                  <SelectItem value="4">★ 4+</SelectItem>
+                  <SelectItem value="5">★ 5 only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {hasActiveFilters && (
             <div className="mt-4 flex items-center gap-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
                 {filteredArticles.length} article{filteredArticles.length !== 1 ? "s" : ""} found
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedGsPaper("all");
-                  setSelectedTopic("all");
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
                 Clear filters
               </Button>
             </div>
