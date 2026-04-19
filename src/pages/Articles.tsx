@@ -189,21 +189,119 @@ export default function Articles() {
             </Select>
           </div>
 
-          {(searchQuery || selectedGsPaper !== "all" || selectedTopic !== "all") && (
+          <div className="mt-4 flex items-center justify-between gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAdvanced((s) => !s)}
+              className="gap-2"
+            >
+              <Filter className="h-4 w-4" />
+              Advanced filters
+              <ChevronDown className={cn("h-4 w-4 transition-transform", showAdvanced && "rotate-180")} />
+            </Button>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="h-9 w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Newest first</SelectItem>
+                <SelectItem value="oldest">Oldest first</SelectItem>
+                <SelectItem value="rating-high">Highest rating</SelectItem>
+                <SelectItem value="rating-low">Lowest rating</SelectItem>
+                <SelectItem value="title">Title (A–Z)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {showAdvanced && (
+            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4 pt-4 border-t border-border">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "h-10 justify-start text-left font-normal",
+                      !dateRange?.from && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateRange?.from ? (
+                      dateRange.to ? (
+                        <>
+                          {format(dateRange.from, "LLL d, y")} – {format(dateRange.to, "LLL d, y")}
+                        </>
+                      ) : (
+                        format(dateRange.from, "LLL d, y")
+                      )
+                    ) : (
+                      <span>Date range</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="range"
+                    selected={dateRange}
+                    onSelect={setDateRange}
+                    numberOfMonths={2}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <Select value={selectedSource} onValueChange={setSelectedSource}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="All Sources" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Sources</SelectItem>
+                  {uniqueSources.map((source) => (
+                    <SelectItem key={source} value={source}>
+                      {source}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedTag} onValueChange={setSelectedTag}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="All Tags" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Tags</SelectItem>
+                  {uniqueTags.map((tag) => (
+                    <SelectItem key={tag} value={tag}>
+                      {tag}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={minRating} onValueChange={setMinRating}>
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="Min Rating" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="0">Any rating</SelectItem>
+                  <SelectItem value="1">★ 1+</SelectItem>
+                  <SelectItem value="2">★ 2+</SelectItem>
+                  <SelectItem value="3">★ 3+</SelectItem>
+                  <SelectItem value="4">★ 4+</SelectItem>
+                  <SelectItem value="5">★ 5 only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {hasActiveFilters && (
             <div className="mt-4 flex items-center gap-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
                 {filteredArticles.length} article{filteredArticles.length !== 1 ? "s" : ""} found
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedGsPaper("all");
-                  setSelectedTopic("all");
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
                 Clear filters
               </Button>
             </div>
