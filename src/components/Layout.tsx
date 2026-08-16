@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
-import { BookOpen, LayoutDashboard, Plus, Library, BarChart3, LogOut } from "lucide-react";
+import { BookOpen, LayoutDashboard, Plus, Library, BarChart3, LogOut, Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -17,6 +17,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
     { icon: LayoutDashboard, label: "Dashboard", path: "/" },
     { icon: Plus, label: "Add Article", path: "/add" },
     { icon: Library, label: "Articles", path: "/articles" },
+    { icon: Newspaper, label: "Newspapers", path: "/newspapers" },
     { icon: BarChart3, label: "Analytics", path: "/analytics" },
   ];
 

@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import AddArticle from "./pages/AddArticle";
 import Articles from "./pages/Articles";
 import Analytics from "./pages/Analytics";
+import Newspapers from "./pages/Newspapers";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
@@ -51,6 +52,7 @@ const App = () => (
                     <Route path="/add" element={<AddArticle />} />
                     <Route path="/articles" element={<Articles />} />
                     <Route path="/analytics" element={<Analytics />} />
+                    <Route path="/newspapers" element={<Newspapers />} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Layout>
