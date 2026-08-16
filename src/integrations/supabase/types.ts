@@ -68,6 +68,42 @@ export type Database = {
         }
         Relationships: []
       }
+      newspapers: {
+        Row: {
+          created_at: string
+          date: string
+          file_path: string
+          file_size: number | null
+          id: string
+          name: string
+          thumbnail_path: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          file_path: string
+          file_size?: number | null
+          id?: string
+          name: string
+          thumbnail_path?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          file_path?: string
+          file_size?: number | null
+          id?: string
+          name?: string
+          thumbnail_path?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

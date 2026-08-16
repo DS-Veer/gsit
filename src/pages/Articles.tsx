@@ -9,13 +9,15 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Search, Calendar, BookOpen, Star, Filter, Trash2, Sparkles, CalendarIcon, ChevronDown } from "lucide-react";
+import { Search, Calendar, BookOpen, Star, Filter, Trash2, Sparkles, CalendarIcon, ChevronDown, Newspaper } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { DateRange } from "react-day-picker";
 
 export default function Articles() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [articles, setArticles] = useState<Article[]>([]);
   const [filteredArticles, setFilteredArticles] = useState<Article[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -344,6 +346,19 @@ export default function Articles() {
                         >
                           <Sparkles className="h-4 w-4" />
                           <span className="hidden sm:inline">Ask ChatGPT</span>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1.5"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/newspapers?date=${encodeURIComponent(article.date.slice(0, 10))}`);
+                          }}
+                          title="Open the newspaper for this date"
+                        >
+                          <Newspaper className="h-4 w-4" />
+                          <span className="hidden sm:inline">View Newspaper</span>
                         </Button>
                         <Button
                           variant="ghost"
