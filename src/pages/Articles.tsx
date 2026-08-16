@@ -348,6 +348,19 @@ export default function Articles() {
                           <span className="hidden sm:inline">Ask ChatGPT</span>
                         </Button>
                         <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1.5"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/newspapers?date=${encodeURIComponent(article.date.slice(0, 10))}`);
+                          }}
+                          title="Open the newspaper for this date"
+                        >
+                          <Newspaper className="h-4 w-4" />
+                          <span className="hidden sm:inline">View Newspaper</span>
+                        </Button>
+                        <Button
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
