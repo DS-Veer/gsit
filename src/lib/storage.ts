@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { Article, GSPaper } from "@/types/article";
+import { ARTICLE_CHANGE_WINDOW_MS } from "@/lib/article-change-window";
 
 // Helper to map DB row to Article type
 function toArticle(row: any): Article {
@@ -67,11 +68,20 @@ export const storageService = {
   },
 
   deleteArticle: async (id: string): Promise<boolean> => {
-    const { error } = await supabase.from("articles").delete().eq("id", id);
+    const now = new Date().toISOString();
+    const cutoff = new Date(Date.now() - ARTICLE_CHANGE_WINDOW_MS).toISOString();
+    const { data, error } = await supabase
+      .from("articles")
+      .delete()
+      .eq("id", id)
+      .gte("created_at", cutoff)
+      .lte("created_at", now)
+      .select("id")
+      .maybeSingle();
     if (error) {
       console.error("Error deleting article:", error);
       return false;
     }
-    return true;
+    return !!data;
   },
 };
