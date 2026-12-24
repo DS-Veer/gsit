@@ -1,24 +1,35 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
+import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Lock, LogIn } from "lucide-react";
+import { Mail, Lock, LogIn, AlertCircle } from "lucide-react";
+
+function isSafeRedirectUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "https:" || (parsed.protocol === "http:" && parsed.hostname === "localhost");
+  } catch {
+    return false;
+  }
+}
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthNotice, setOauthNotice] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    setOauthNotice(null);
     setLoading(true);
     try {
       if (isLogin) {
@@ -32,32 +43,82 @@ export default function Auth() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast({
-          title: "Check your email",
-          description: "We sent you a verification link to confirm your account.",
-        });
+        if (!isSupabaseConfigured) {
+          toast({
+            title: "Account created locally",
+            description: "Signed in using local browser storage (Supabase is not configured).",
+          });
+          navigate("/");
+        } else {
+          toast({
+            title: "Check your email",
+            description: "We sent you a verification link to confirm your account.",
+          });
+        }
       }
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Authentication failed.";
+      toast({ title: "Error", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
   };
 
   const handleOAuth = async (provider: "google" | "apple") => {
+    const label = provider[0].toUpperCase() + provider.slice(1);
+    setOauthNotice(null);
     setLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin,
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: window.location.origin,
+          skipBrowserRedirect: true,
+        },
       });
-      if (result.error) {
-        toast({ title: "Error", description: String(result.error), variant: "destructive" });
+      if (error) {
+        setOauthNotice(error.message);
+        toast({ title: "Sign-in unavailable", description: error.message, variant: "destructive" });
         return;
       }
-      if (result.redirected) return;
-      navigate("/");
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      if (!data?.url || !isSafeRedirectUrl(data.url)) {
+        const message = `${label} sign-in URL could not be generated. Check your Supabase Auth configuration.`;
+        setOauthNotice(message);
+        toast({ title: "Error", description: message, variant: "destructive" });
+        return;
+      }
+
+      // Check Supabase's authorize endpoint before leaving the page so missing OAuth
+      // credentials show an inline message instead of a raw JSON error page.
+      try {
+        const probe = await fetch(data.url, { redirect: "manual" });
+        if (probe.type !== "opaqueredirect" && !probe.ok) {
+          const payload = (await probe.json().catch(() => null)) as { msg?: string; message?: string } | null;
+          const serverMsg = payload?.msg || payload?.message || `Supabase returned HTTP ${probe.status}.`;
+          const friendly = /missing oauth secret|unsupported provider/i.test(serverMsg)
+            ? `${label} OAuth is enabled in Supabase, but its Client ID and Client Secret are missing (Lovable previously managed them). Add your ${label} OAuth credentials in Supabase Dashboard → Authentication → Providers → ${label}, and add ${window.location.origin} under URL Configuration → Redirect URLs.`
+            : serverMsg;
+          setOauthNotice(friendly);
+          toast({ title: `${label} sign-in needs setup`, description: serverMsg, variant: "destructive" });
+          return;
+        }
+      } catch {
+        // Ignore CORS/network errors from the preflight check and proceed to the redirect.
+      }
+
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = data.url;
+          return;
+        }
+      } catch {
+        // Frame navigation blocked — fall through to same-frame navigation.
+      }
+      window.location.assign(data.url);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "OAuth sign-in failed.";
+      setOauthNotice(message);
+      toast({ title: "Error", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -77,6 +138,14 @@ export default function Auth() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          {oauthNotice && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription className="text-xs leading-relaxed">
+                {oauthNotice}
+              </AlertDescription>
+            </Alert>
+          )}
           {/* OAuth Buttons */}
           <div className="grid gap-3">
             <Button

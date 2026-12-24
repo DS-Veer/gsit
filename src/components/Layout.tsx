@@ -3,6 +3,8 @@ import { Button } from "./ui/button";
 import { BookOpen, LayoutDashboard, Plus, Library, BarChart3, LogOut, Newspaper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { ArticleMcpTools } from "./ArticleMcpTools";
+import { McpConnectDialog } from "./McpConnectDialog";
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
@@ -23,6 +25,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="min-h-screen bg-background">
+      <ArticleMcpTools />
       <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <div className="container mx-auto">
           <div className="flex h-16 items-center justify-between px-4">
@@ -50,6 +53,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                   </Link>
                 );
               })}
+              <McpConnectDialog />
               <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground" onClick={handleLogout}>
                 <LogOut className="h-4 w-4" />
                 Logout
@@ -72,6 +76,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                   </Link>
                 );
               })}
+              <McpConnectDialog />
               <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground" onClick={handleLogout}>
                 <LogOut className="h-4 w-4" />
               </Button>

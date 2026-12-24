@@ -10,7 +10,9 @@ export default function Analytics() {
   const [articles, setArticles] = useState<Article[]>([]);
 
   useEffect(() => {
-    storageService.getArticles().then(setArticles);
+    const load = () => storageService.getArticles().then(setArticles);
+    load();
+    return storageService.subscribeArticlesChanged(load);
   }, []);
 
   const gsPaperData = ["GS1", "GS2", "GS3", "GS4"].map((paper) => ({

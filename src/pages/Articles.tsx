@@ -41,10 +41,13 @@ export default function Articles() {
   );
 
   useEffect(() => {
-    storageService.getArticles().then((data) => {
-      setArticles(data);
-      setFilteredArticles(data);
-    });
+    const load = () =>
+      storageService.getArticles().then((data) => {
+        setArticles(data);
+        setFilteredArticles(data);
+      });
+    load();
+    return storageService.subscribeArticlesChanged(load);
   }, []);
 
   useEffect(() => {

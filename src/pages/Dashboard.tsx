@@ -15,7 +15,9 @@ export default function Dashboard() {
   const [articles, setArticles] = useState<Article[]>([]);
 
   useEffect(() => {
-    storageService.getArticles().then(setArticles);
+    const load = () => storageService.getArticles().then(setArticles);
+    load();
+    return storageService.subscribeArticlesChanged(load);
   }, []);
 
   const totalArticles = articles.length;
